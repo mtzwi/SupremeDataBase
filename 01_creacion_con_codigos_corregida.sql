@@ -153,7 +153,6 @@ CREATE TABLE tecnico (
         REFERENCES tecnico (id_tecnico)
         ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB;
-
 -- Técnicos asignados a cada solicitud
 CREATE TABLE asignacion (
     id_asignacion INT UNSIGNED AUTO_INCREMENT,
@@ -404,21 +403,3 @@ CREATE TABLE pago (
         REFERENCES factura (id_factura)
         ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB;
-
-DELIMITER $$
-CREATE TRIGGER tecnico_validar_supervisor_insert
-AFTER INSERT ON tecnico FOR EACH ROW
-BEGIN
-    IF NEW.id_supervisor = NEW.id_tecnico THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Un técnico no puede supervisarse a sí mismo';
-    END IF;
-END$$
-
-CREATE TRIGGER tecnico_validar_supervisor_update
-BEFORE UPDATE ON tecnico FOR EACH ROW
-BEGIN
-    IF NEW.id_supervisor = NEW.id_tecnico THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Un técnico no puede supervisarse a sí mismo';
-    END IF;
-END$$
-DELIMITER ;

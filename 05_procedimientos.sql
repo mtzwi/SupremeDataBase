@@ -2,7 +2,8 @@
 -- TecnoGestion - SupremeDatabase
 -- Etapa 5. Procedimientos almacenados
 -- Ejecutar despues de los scripts de creacion e insercion.
--- No requiere vistas ni disparadores.
+-- Requiere el disparador de auditoria de estados
+-- para registrar el historial de cambios.
 -- ============================================================
 USE SupremeDatabase;
 
@@ -131,17 +132,13 @@ BEGIN
 
     SET p_id_asignacion = LAST_INSERT_ID();
 
-    IF v_estado = 'Registrada' THEN
-        UPDATE solicitud_mantenimiento
-        SET estado = 'Asignada'
-        WHERE id_solicitud_mantenimiento = p_id_solicitud;
+IF v_estado = 'Registrada' THEN
+    UPDATE solicitud_mantenimiento
+    SET estado = 'Asignada'
+    WHERE id_solicitud_mantenimiento = p_id_solicitud;
 
-        INSERT INTO cambio_estado_solicitud
-            (estado_anterior, estado_nuevo, id_solicitud_mantenimiento)
-        VALUES ('Registrada', 'Asignada', p_id_solicitud);
-
-        SET v_estado = 'Asignada';
-    END IF;
+    SET v_estado = 'Asignada';
+END IF;
 
     COMMIT;
 
@@ -229,17 +226,13 @@ BEGIN
     SET horas_trabajadas = horas_trabajadas + p_tiempo_empleado
     WHERE id_asignacion = p_id_asignacion;
 
-    IF v_estado = 'Asignada' THEN
-        UPDATE solicitud_mantenimiento
-        SET estado = 'En proceso'
-        WHERE id_solicitud_mantenimiento = p_id_solicitud;
+IF v_estado = 'Asignada' THEN
+    UPDATE solicitud_mantenimiento
+    SET estado = 'En proceso'
+    WHERE id_solicitud_mantenimiento = p_id_solicitud;
 
-        INSERT INTO cambio_estado_solicitud
-            (estado_anterior, estado_nuevo, id_solicitud_mantenimiento)
-        VALUES ('Asignada', 'En proceso', p_id_solicitud);
-
-        SET v_estado = 'En proceso';
-    END IF;
+    SET v_estado = 'En proceso';
+END IF;
 
     COMMIT;
 

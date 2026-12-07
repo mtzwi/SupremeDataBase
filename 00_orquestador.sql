@@ -4,9 +4,9 @@
 -- Ejecutar como administrador, solo en una base de pruebas.
 
 -- Implementacion de la base de datos
-SOURCE 01_creacion_con_codigos_corregida.sql
-SOURCE 02_insercion_modelo_con_codigos.sql
-SOURCE 04_vistas_e_indices.sql
+SOURCE 01_creacion_db.sql
+SOURCE 02_insercion_datos.sql
+SOURCE 04_vistas_indices.sql
 SOURCE 05_procedimientos.sql
 SOURCE 06_disparadores.sql
 SOURCE 08_usuarios_privilegios.sql

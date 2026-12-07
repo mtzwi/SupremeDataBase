@@ -16,7 +16,8 @@ IDENTIFIED BY 'contraseña';
 -- 2. PRIVILEGIOS DEL USUARIO OPERADOR
 -- ==========================================
 
-GRANT SELECT, INSERT
+-- Permisos de consulta, insercion y ejecucion de procedimientos
+GRANT SELECT, INSERT, EXECUTE
 ON SupremeDatabase.*
 TO 'operador'@'localhost';
 

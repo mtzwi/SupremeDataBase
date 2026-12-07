@@ -1,4 +1,4 @@
--- Script 04: Vistas de negocio e índices secundarios (TecnoGestión)
+-- Script 04: Vistas de negocio, vistas auxiliares e índices secundarios (TecnoGestión)
 USE SupremeDatabase;
 
 -- ==========================================
@@ -115,7 +115,83 @@ LEFT JOIN (
 ) pag ON f.id_factura = pag.id_factura;
 
 -- ==========================================
--- 2. ÍNDICES SECUNDARIOS
+-- 2. VISTAS AUXILIARES (CONSULTAS OPERATIVAS)
+-- ==========================================
+
+-- Vista 4: Historial completo de mantenimiento por equipo (auxiliar para Consulta 4)
+CREATE OR REPLACE VIEW v_historial_mantenimiento AS
+SELECT s.id_equipo,
+       e.codigo_equipo,
+       s.codigo_solicitud,
+       s.fecha AS fecha_solicitud,
+       s.descripcion_problema,
+       s.estado,
+       t.nombre AS tecnico,
+       a.nombre AS actividad,
+       ea.fecha AS fecha_actividad
+FROM solicitud_mantenimiento s
+INNER JOIN equipo e
+    ON s.id_equipo = e.id_equipo
+LEFT JOIN asignacion asi
+    ON s.id_solicitud_mantenimiento = asi.id_solicitud_mantenimiento
+LEFT JOIN tecnico t
+    ON asi.id_tecnico = t.id_tecnico
+LEFT JOIN ejecucion_actividad ea
+    ON asi.id_asignacion = ea.id_asignacion
+LEFT JOIN actividad a
+    ON ea.id_actividad = a.id_actividad;
+
+-- Vista 5: Existencias disponibles y alertas de inventario (auxiliar para Consulta 5)
+CREATE OR REPLACE VIEW v_existencias_refacciones AS
+SELECT r.codigo_refaccion,
+       r.descripcion,
+       r.existencia_inicial,
+       r.existencia_minima,
+       COALESCE(SUM(IF(e.id_entrada IS NOT NULL, m.cantidad_movimiento, 0)), 0) AS total_entradas,
+       COALESCE(SUM(IF(c.id_consumo_refaccion IS NOT NULL, m.cantidad_movimiento, 0)), 0) AS total_consumos,
+       r.existencia_inicial
+       + COALESCE(SUM(IF(e.id_entrada IS NOT NULL, m.cantidad_movimiento, 0)), 0)
+       - COALESCE(SUM(IF(c.id_consumo_refaccion IS NOT NULL, m.cantidad_movimiento, 0)), 0)
+       AS existencia_disponible
+FROM refaccion r
+LEFT JOIN movimiento_refaccion m
+    ON r.codigo_refaccion = m.codigo_refaccion
+LEFT JOIN entrada e
+    ON m.id_movimiento_refaccion = e.id_movimiento_refaccion
+LEFT JOIN consumo_refaccion c
+    ON m.id_movimiento_refaccion = c.id_movimiento_refaccion
+GROUP BY r.codigo_refaccion,
+         r.descripcion,
+         r.existencia_inicial,
+         r.existencia_minima;
+
+-- Vista 6: Costos acumulados de actividades y refacciones por solicitud (auxiliar para Consulta 6)
+CREATE OR REPLACE VIEW v_costos_mantenimiento AS
+SELECT s.id_solicitud_mantenimiento,
+       s.codigo_solicitud,
+       COALESCE(a.costo_actividades, 0.00) AS costo_actividades,
+       COALESCE(r.costo_refacciones, 0.00) AS costo_refacciones,
+       COALESCE(a.costo_actividades, 0.00) + COALESCE(r.costo_refacciones, 0.00) AS costo_total
+FROM solicitud_mantenimiento s
+LEFT JOIN (
+    SELECT asi.id_solicitud_mantenimiento,
+           SUM(ea.costo_aplicado) AS costo_actividades
+    FROM asignacion asi
+    INNER JOIN ejecucion_actividad ea
+        ON asi.id_asignacion = ea.id_asignacion
+    GROUP BY asi.id_solicitud_mantenimiento
+) a ON s.id_solicitud_mantenimiento = a.id_solicitud_mantenimiento
+LEFT JOIN (
+    SELECT cr.id_solicitud_mantenimiento,
+           SUM(mr.cantidad_movimiento * cr.precio_unitario_aplicado) AS costo_refacciones
+    FROM consumo_refaccion cr
+    INNER JOIN movimiento_refaccion mr
+        ON cr.id_movimiento_refaccion = mr.id_movimiento_refaccion
+    GROUP BY cr.id_solicitud_mantenimiento
+) r ON s.id_solicitud_mantenimiento = r.id_solicitud_mantenimiento;
+
+-- ==========================================
+-- 3. ÍNDICES SECUNDARIOS
 -- ==========================================
 
 -- Índice 1: Optimiza el filtrado de solicitudes abiertas por estado y nivel de prioridad
@@ -131,9 +207,12 @@ CREATE INDEX idx_equipo_estado_marca
     ON equipo (estado_actual, marca);
 
 -- ==========================================
--- 3. DEMOSTRACIÓN DE LAS VISTAS
+-- 4. DEMOSTRACIÓN DE LAS VISTAS
 -- ==========================================
 
 SELECT * FROM v_desempeno_tecnicos;
 SELECT * FROM v_directorio_equipos_clientes;
 SELECT * FROM v_estado_cuenta_facturas;
+SELECT * FROM v_historial_mantenimiento WHERE id_equipo = 1;
+SELECT * FROM v_existencias_refacciones;
+SELECT * FROM v_costos_mantenimiento;

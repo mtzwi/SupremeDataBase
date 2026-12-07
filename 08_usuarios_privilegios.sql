@@ -2,10 +2,10 @@ USE SupremeDatabase;
 
 -- 1. CREACION DE USUARIOS
 
-CREATE USER 'operador'@'localhost'
+CREATE USER IF NOT EXISTS 'operador'@'localhost'
 IDENTIFIED BY 'contraseña';
 
-CREATE USER 'consulta'@'localhost'
+CREATE USER IF NOT EXISTS 'consulta'@'localhost'
 IDENTIFIED BY 'contraseña';
 
 -- 2. PRIVILEGIOS DEL USUARIO OPERADOR
@@ -18,13 +18,12 @@ TO 'operador'@'localhost';
 
 
 GRANT SELECT
-ON SupremeDatabase.vista_solicitudes
+ON SupremeDatabase.v_desempeno_tecnicos
 TO 'consulta'@'localhost';
 
 GRANT SELECT
-ON SupremeDatabase.vista_inventario
+ON SupremeDatabase.v_estado_cuenta_facturas
 TO 'consulta'@'localhost';
-
 
 -- 4. VERIFICACION DE PRIVILEGIOS
 SHOW GRANTS FOR 'operador'@'localhost';

@@ -12,7 +12,7 @@ SOURCE 06_disparadores.sql
 SOURCE 08_usuarios_privilegios.sql
 
 -- Consultas y pruebas (omitir si solo se quiere instalar la BD)
-SOURCE 03_consultas.sql
-SOURCE 05_pruebas_procedimientos.sql
-SOURCE 07_transacciones_pruebas.sql
-SOURCE 09_pruebas_integracion.sql
+--SOURCE 03_consultas.sql
+--SOURCE 05_pruebas_procedimientos.sql
+--SOURCE 07_transacciones_pruebas.sql
+--SOURCE 09_pruebas_integracion.sql
